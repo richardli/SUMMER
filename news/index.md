@@ -4,6 +4,9 @@
 
 CRAN release: 2025-01-07
 
+- Use `smoothDirect(include.time.unstruct = FALSE)` to exclude the
+  temporal IID effect from all projections while still fitting it. The
+  default is `TRUE`.
 - [`smoothDirect()`](https://richardli.github.io/SUMMER/reference/smoothDirect.md)
   now supports optional IID area slopes with calibrated marginal PC
   priors. RW2 interactions always exclude these slopes and retain their

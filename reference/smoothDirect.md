@@ -39,7 +39,8 @@ smoothDirect(
   ar = NULL,
   options = NULL,
   pc.st.slope.u = NA,
-  pc.st.slope.alpha = NA
+  pc.st.slope.alpha = NA,
+  include.time.unstruct = TRUE
 )
 ```
 
@@ -210,6 +211,12 @@ smoothDirect(
   Marginal tail probability for the optional random slopes, strictly
   between 0 and 1. Supply both slope-prior arguments to enable slopes
   with a supported interaction.
+
+- include.time.unstruct:
+
+  Include the temporal IID effect in projections (default `TRUE`). With
+  `FALSE`, we still fit the effect and exclude it from projections for
+  all observed and future periods.
 
 ## Value
 
