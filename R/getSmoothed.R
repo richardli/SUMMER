@@ -931,7 +931,7 @@ getSmoothed <- function(fitted, inla_mod = deprecated(), nsim = 1000, weight.str
       order <- rep(NA, N*T)
       counter <- 1
       has.time.slope <- FALSE
-      st.slope.loc <- rep(NA, N*T)
+      st.slope.loc <- rep(NA_integer_, N*T)
       st.slope.weight <- rep(0, N*T)
       for(i in 1:T){
         for(j in 1:N){

@@ -150,6 +150,27 @@ test_that("ordinary slopes use correct grouped and Type II prediction indices", 
   }
 })
 
+test_that("FH projections can omit only the temporal IID effect in every period", {
+  slopes_mock_inla()
+  args <- slopes_fixture()
+  args$data <- subset(args$data, years != "06-08")
+  args$pc.st.slope.u <- 1
+  args$pc.st.slope.alpha <- 0.01
+  baseline <- suppressMessages(do.call(smoothDirect, args))
+  args$include.time.unstruct <- FALSE
+  fit <- suppressMessages(do.call(smoothDirect, args))
+
+  expect_identical(deparse(fit$model), deparse(baseline$model))
+  expect_identical(fit$newdata, baseline$newdata)
+  expect_length(fit$fit$.args$lincomb, 48)
+  for(k in seq_along(fit$fit$.args$lincomb)){
+    terms <- unlist(baseline$fit$.args$lincomb[[k]], recursive = FALSE)
+    expect_equal(terms$time.unstruct$idx, fit$lincombs.info$Year[k])
+    terms$time.unstruct <- NULL
+    expect_identical(unlist(fit$fit$.args$lincomb[[k]], recursive = FALSE), terms)
+  }
+})
+
 test_that("FH joint summaries include signed area slopes and zero midpoints", {
   skip_if_not_installed("INLA")
   fields <- c("(Intercept):1", "region.struct:1", "region.struct:2",
@@ -158,6 +179,8 @@ test_that("FH joint summaries include signed area slopes and zero midpoints", {
                   c(-1.8, 0.1, -0.2, 0.2, -0.4, 0.1),
                   c(-2.1, 0.3, 0.1, 0.6, -0.2, -0.1))
   rownames(latent) <- fields
+  # Fitted temporal shocks can be present in the draws but absent from projections.
+  latent <- rbind(latent, "time.unstruct:1" = c(0.2, -0.1, 0.3))
   draws <- lapply(1:3, function(i) list(latent = latent[, i, drop = FALSE]))
   lc <- baseline <- list()
   expected <- expected.base <- matrix(0, 3, 6)

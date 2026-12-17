@@ -2,6 +2,8 @@
 
 Version 2.0.0
 ==========================
++ Use `smoothDirect(include.time.unstruct = FALSE)` to exclude the temporal
+  IID effect from all projections while still fitting it. The default is `TRUE`.
 + `smoothDirect()` now supports optional IID area slopes with calibrated marginal
   PC priors. RW2 interactions always exclude these slopes and retain their
   existing constraints. Joint FH predictions include the area slopes with

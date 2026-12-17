@@ -37,7 +37,8 @@ smoothDirect(
   ar = NULL,
   options = NULL,
   pc.st.slope.u = NA,
-  pc.st.slope.alpha = NA
+  pc.st.slope.alpha = NA,
+  include.time.unstruct = TRUE
 )
 }
 \arguments{
@@ -104,6 +105,10 @@ smoothDirect(
 \item{pc.st.slope.u}{Optional positive threshold for IID region-specific random slopes. Together with \code{pc.st.slope.alpha}, specifies \eqn{P(|b_i| > u) = alpha} for the marginal slope prior, as in \code{smoothCluster}. The coefficient is the logit change over the full modeled time span. We calibrate a shared PC precision prior for conditionally zero-mean Gaussian slopes. Both arguments default to \code{NA}, excluding slopes. Slopes require spatial and temporal effects and are always excluded when the effective \code{st.time.model} is \code{"rw2"}, without changing its constraints. For yearly models with period data, we scale annual time from -0.5 to 0.5 and use period averages of this covariate.}
 
 \item{pc.st.slope.alpha}{Marginal tail probability for the optional random slopes, strictly between 0 and 1. Supply both slope-prior arguments to enable slopes with a supported interaction.}
+
+\item{include.time.unstruct}{Include the temporal IID effect in projections
+(default \code{TRUE}). With \code{FALSE}, we still fit the effect and
+exclude it from projections for all observed and future periods.}
 }
 \value{
 List of fitted object

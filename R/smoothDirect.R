@@ -34,6 +34,9 @@
 #' @param options Deprecated.
 #' @param pc.st.slope.u Optional positive threshold for IID region-specific random slopes. Together with \code{pc.st.slope.alpha}, specifies \eqn{P(|b_i| > u) = alpha} for the marginal slope prior, as in \code{smoothCluster}. The coefficient is the logit change over the full modeled time span. We calibrate a shared PC precision prior for conditionally zero-mean Gaussian slopes. Both arguments default to \code{NA}, excluding slopes. Slopes require spatial and temporal effects and are always excluded when the effective \code{st.time.model} is \code{"rw2"}, without changing its constraints. For yearly models with period data, we scale annual time from -0.5 to 0.5 and use period averages of this covariate.
 #' @param pc.st.slope.alpha Marginal tail probability for the optional random slopes, strictly between 0 and 1. Supply both slope-prior arguments to enable slopes with a supported interaction.
+#' @param include.time.unstruct Include the temporal IID effect in projections
+#'   (default \code{TRUE}). With \code{FALSE}, we still fit the effect and
+#'   exclude it from projections for all observed and future periods.
 #' @seealso \code{\link{getDirect}}
 #' @import Matrix
 #' @importFrom stats dgamma
@@ -73,7 +76,7 @@
 #'   plot(out3, plot.CI = TRUE)
 #' }
 #' @export
-smoothDirect <- function(data, Amat, formula = NULL, time.model = c("rw1", "rw2", "ar1")[2], st.time.model = NULL, year.label, year_label = deprecated(), year.range = c(1980, 2014), year_range = deprecated(), is.yearly=TRUE, m = 5, type.st = 1, survey.effect = FALSE, hyper = c("pc", "gamma")[1], pc.u = 1, pc.alpha = 0.01, pc.u.phi = 0.5, pc.alpha.phi = 2/3, pc.u.cor = 0.7, pc.alpha.cor = 0.9, pc.st.u = NA, pc.st.alpha = NA, control.compute = list(dic = TRUE, mlik = TRUE, cpo = TRUE, openmp.strategy = 'default', config = TRUE), control.inla = list(strategy = "adaptive", int.strategy = "auto"), control.fixed = list(), verbose = FALSE, geo = NULL, rw = NULL, ar = NULL, options = NULL, pc.st.slope.u = NA, pc.st.slope.alpha = NA){
+smoothDirect <- function(data, Amat, formula = NULL, time.model = c("rw1", "rw2", "ar1")[2], st.time.model = NULL, year.label, year_label = deprecated(), year.range = c(1980, 2014), year_range = deprecated(), is.yearly=TRUE, m = 5, type.st = 1, survey.effect = FALSE, hyper = c("pc", "gamma")[1], pc.u = 1, pc.alpha = 0.01, pc.u.phi = 0.5, pc.alpha.phi = 2/3, pc.u.cor = 0.7, pc.alpha.cor = 0.9, pc.st.u = NA, pc.st.alpha = NA, control.compute = list(dic = TRUE, mlik = TRUE, cpo = TRUE, openmp.strategy = 'default', config = TRUE), control.inla = list(strategy = "adaptive", int.strategy = "auto"), control.fixed = list(), verbose = FALSE, geo = NULL, rw = NULL, ar = NULL, options = NULL, pc.st.slope.u = NA, pc.st.slope.alpha = NA, include.time.unstruct = TRUE){
 
 
 
@@ -1136,6 +1139,13 @@ if(has.st.slope){
       }
     }
     
+
+    # Exclude the temporal IID effect from all projections.
+    if(!include.time.unstruct){
+      lincombs.fit <- lapply(lincombs.fit, function(lc){
+        lc[vapply(lc, names, character(1)) != "time.unstruct"]
+      })
+    }
 
     fit <- INLA::inla(mod, family = "gaussian", control.compute = control.compute, data = exdat, control.predictor = list(compute = TRUE), control.family = list(hyper= list(prec = list(initial= log(1), fixed= TRUE ))), scale = exdat$logit.prec, lincomb = lincombs.fit, control.inla = control.inla, control.fixed = control.fixed, verbose = verbose)
     out <- list(model = mod, fit = fit, Amat = Amat, newdata = exdat, time = seq(0, N - 1), area = seq(0, region_count - 1), time.area = time.area, survey.table = survey.table, a.iid = a.iid, b.iid = b.iid, a.rw = a.rw, b.rw = b.rw, a.rw = a.rw, b.rw = b.rw, a.icar = a.icar, b.icar = b.icar, lincombs.info = lincombs.info, control.fixed = control.fixed, is.yearly = is.yearly, type.st = type.st, year.range = year.range, year_range = year.range, year.label = year.label, year_label = year.label, Amat = Amat, has.Amat = TRUE, is.temporal = is.temporal, msg = msg)
